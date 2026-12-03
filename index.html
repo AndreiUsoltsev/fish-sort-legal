@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#062c3c">
+  <meta name="description" content="Fish Sort Puzzle — подводная головоломка. Собирайте рыбок одного цвета и играйте в RuStore, AppGallery или ВК Играх.">
+  <title>Fish Sort Puzzle — подводная головоломка</title>
+  <link rel="icon" href="media/favicon.png" type="image/png">
+  <style>
+    @font-face {
+      font-family: Nunito;
+      src: url("media/Nunito-ExtraBold.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 800;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      color: #f5fcff;
+      background: #041d2a;
+      --gold: #ffda7c;
+      --muted: #b7d8e1;
+      --line: rgba(165, 230, 243, .23);
+      --heading: Nunito, "Trebuchet MS", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    a:focus-visible { outline: 3px solid var(--gold); outline-offset: 5px; }
+
+    .page {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 68% 28%, #106579 0%, transparent 48%),
+        linear-gradient(170deg, #0b4256 0%, #062c3c 47%, #041d2a 85%);
+    }
+
+    .scenery {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .scenery::before {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 36rem;
+      background: url("media/surface-light.webp") center -3.4rem / min(105rem, 115vw) auto no-repeat;
+      opacity: .58;
+      mix-blend-mode: screen;
+      content: "";
+    }
+
+    .scenery::after {
+      position: absolute;
+      inset: auto 0 0;
+      height: 17rem;
+      background: url("media/reef.webp") center bottom -2.25rem / max(100%, 60rem) auto no-repeat;
+      opacity: .31;
+      content: "";
+    }
+
+    .seaweed {
+      position: absolute;
+      right: -2.5rem;
+      bottom: 1.5rem;
+      width: clamp(8rem, 16vw, 15rem);
+      opacity: .41;
+    }
+
+    .container { width: min(72rem, calc(100% - 5rem)); margin-inline: auto; }
+
+    .site-header, .site-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem 2rem;
+    }
+
+    .site-header { min-height: 5.25rem; border-bottom: 1px solid var(--line); }
+
+    .studio {
+      color: #f0fbff;
+      font: 800 1.5rem/1 var(--heading);
+      letter-spacing: -.035em;
+    }
+
+    .studio span { color: #8ae6ed; }
+
+    .header-link {
+      padding: .6rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #072c3db3;
+      font-size: .9rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .header-link:hover { border-color: #9ce8f0; }
+    main { flex: 1 0 auto; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+      align-items: center;
+      gap: 1.75rem;
+      min-height: 31rem;
+      padding-block: 1.1rem;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin: 0 0 1.1rem;
+      color: #a4eff2;
+      font-size: .875rem;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 1.65rem;
+      height: 2px;
+      background: #8ae6ed;
+      content: "";
+    }
+
+    h1 {
+      margin: 0;
+      color: #f5fdff;
+      font: 800 clamp(3.75rem, 7.7vw, 7rem)/.87 var(--heading);
+      letter-spacing: -.075em;
+      text-shadow: 0 .065em #164655, 0 .13em .24em #001924b8;
+    }
+
+    h1 span {
+      display: block;
+      margin-top: .13em;
+      color: var(--gold);
+      text-shadow: 0 .065em #9c5425, 0 .13em .24em #001924a6;
+    }
+
+    .intro {
+      max-width: 24rem;
+      margin: 1.8rem 0 0;
+      color: #d7ecf2;
+      font-size: clamp(1.05rem, 1.65vw, 1.23rem);
+      line-height: 1.65;
+    }
+
+    .illustration {
+      position: relative;
+      justify-self: center;
+      display: grid;
+      place-items: center;
+      width: min(100%, 35rem);
+      aspect-ratio: 1.22;
+      isolation: isolate;
+    }
+
+    .illustration::before, .illustration::after {
+      position: absolute;
+      z-index: -1;
+      aspect-ratio: 1;
+      border: 1px solid #9af9ff42;
+      border-radius: 50%;
+      content: "";
+    }
+
+    .illustration::before {
+      width: 78%;
+      box-shadow: inset 0 0 3rem #79f8ff13, 0 0 3.25rem #40c3e220;
+      background: radial-gradient(circle, #82f2ff43, #63e3f112 56%, transparent 74%);
+    }
+
+    .illustration::after { width: 65%; border-color: #9af9ff32; }
+
+    .icon-frame {
+      width: 67%;
+      padding: 2.5%;
+      border: 1px solid #a9eff780;
+      border-radius: 25%;
+      background: linear-gradient(150deg, #ebffff5e, #0635493b 52%, #8decf45c);
+      box-shadow: 0 1.4rem 3.2rem #001a2ba6, 0 0 2.5rem #8ceaf137, inset 0 0 0 1px #e9ffff25;
+      transform: rotate(-6deg);
+    }
+
+    .icon-frame img { width: 100%; height: auto; border-radius: 21%; }
+
+    .fish-bubble, .bubble, .sparkle { position: absolute; pointer-events: none; }
+
+    .fish-bubble {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: url("media/bubble.webp") center / contain no-repeat;
+      filter: drop-shadow(0 .55rem .75rem #001b29ac);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .fish-bubble img { width: 65%; height: auto; }
+    .fish-bubble--pink { top: 5%; right: 3%; width: 24%; transform: rotate(12deg); }
+    .fish-bubble--purple { bottom: 8%; left: 3%; width: 20%; transform: rotate(-13deg); animation-delay: -2.4s; }
+    .fish-bubble--purple img { transform: scaleX(-1); }
+
+    .bubble {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: url("media/bubble.webp") center / contain no-repeat;
+      opacity: .72;
+    }
+
+    .bubble--top { top: 14%; left: 9%; width: 7%; }
+    .bubble--left { top: 25%; left: 2%; width: 4%; }
+    .bubble--right { right: 4%; bottom: 24%; width: 8%; }
+    .bubble--bottom { right: 20%; bottom: 5%; width: 4%; }
+
+    .sparkle {
+      width: 3.5%;
+      aspect-ratio: 1;
+      background: #fff4bb;
+      clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    }
+
+    .sparkle--top { top: 5%; left: 30%; }
+    .sparkle--bottom { right: 13%; bottom: 13%; }
+
+    @keyframes float {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -.5rem; }
+    }
+
+    .platforms {
+      position: relative;
+      margin-bottom: 2.35rem;
+      padding: 1.35rem clamp(1rem, 3vw, 2rem) 1.6rem;
+      border: 1px solid var(--line);
+      border-radius: 1.5rem;
+      background: linear-gradient(155deg, #134757ed, #072c3df5 70%);
+      box-shadow: 0 .9rem 2.5rem #00192355, inset 0 1px #b8f5ff1c;
+      scroll-margin-block: 1rem;
+    }
+
+    h2 {
+      margin: 0 0 .9rem;
+      font: 800 clamp(1.45rem, 2.6vw, 1.85rem)/1.2 var(--heading);
+      letter-spacing: -.025em;
+    }
+
+    .store-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .85rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .store-list li { display: flex; min-width: 0; }
+
+    .store {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: clamp(.55rem, 1.4vw, 1rem);
+      min-height: 4.65rem;
+      min-width: 0;
+      padding: .7rem clamp(.65rem, 1.5vw, 1rem);
+      border: 1px solid var(--store-border);
+      border-radius: 1rem;
+      background: linear-gradient(135deg, var(--store-light), var(--store-dark));
+      box-shadow: inset 0 1px #ffffff18, 0 .35rem .65rem #00152355;
+      color: white;
+      text-decoration: none;
+      transition: translate .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+
+    .store--rustore { --store-light: #18476f; --store-dark: #112e49; --store-border: #648fc2; }
+    .store--huawei { --store-light: #63293d; --store-dark: #3a1c30; --store-border: #ad637a; }
+    .store--vk { --store-light: #1056a1; --store-dark: #0c407c; --store-border: #679ee0; }
+
+    .store:hover {
+      translate: 0 -3px;
+      border-color: #bceff8;
+      box-shadow: inset 0 1px #ffffff24, 0 .65rem 1rem #001523a3;
+    }
+
+    .store:active { translate: 0 1px; }
+
+    .store-logo { display: block; flex: 0 0 auto; width: clamp(2.15rem, 3.6vw, 3rem); aspect-ratio: 1; }
+    .store-action { display: block; margin-bottom: .12rem; color: #e4eef9; font-size: .875rem; line-height: 1.25; }
+    .store-name { display: block; font: 800 clamp(1.12rem, 2.1vw, 1.55rem)/1.12 var(--heading); letter-spacing: -.025em; }
+
+    .site-footer {
+      flex-wrap: wrap;
+      min-height: 4.4rem;
+      padding-block: 1.1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .875rem;
+    }
+
+    .legal { display: flex; flex-wrap: wrap; gap: .65rem 1.45rem; }
+    .legal a { text-decoration-color: #aad8e478; text-underline-offset: .24em; }
+    .legal a:hover { color: white; }
+
+    @media (max-width: 59rem) {
+      .hero { min-height: 26rem; }
+    }
+
+    @media (max-width: 44rem) {
+      .container { width: calc(100% - 2.25rem); }
+      .site-header { min-height: 4.4rem; }
+      .hero {
+        grid-template-columns: 1fr;
+        gap: .1rem;
+        min-height: auto;
+        padding-block: 2rem 1rem;
+        text-align: center;
+      }
+
+      .eyebrow { justify-content: center; margin-bottom: .85rem; letter-spacing: .095em; }
+      .eyebrow::before { width: 1rem; }
+      h1 { font-size: clamp(3.1rem, 12vw, 5.4rem); }
+      .intro { margin: 1.2rem auto 0; }
+      .illustration { width: min(100%, 26rem); }
+      .platforms { margin-bottom: 1.6rem; }
+      .scenery::before { background-size: 55rem auto; }
+    }
+
+    @media (max-width: 35rem) {
+      .store-list { grid-template-columns: 1fr; gap: .65rem; }
+      .store { padding-inline: .85rem; gap: .9rem; }
+      .store-logo { width: 2.65rem; }
+      .store-name { font-size: 1.4rem; }
+      .site-footer { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fish-bubble { animation: none; }
+      .store { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="scenery" aria-hidden="true">
+      <img class="seaweed" src="media/seaweed.webp" alt="">
+    </div>
+
+    <header class="site-header container">
+      <div class="studio">Fun<span>play</span></div>
+      <a class="header-link" href="#play">Где играть</a>
+    </header>
+
+    <main class="container">
+      <section class="hero" aria-labelledby="game-title">
+        <div>
+          <p class="eyebrow">Подводная головоломка</p>
+          <h1 id="game-title">Fish Sort <span>Puzzle</span></h1>
+          <p class="intro">Собирайте рыбок одного цвета и решайте головоломки среди пузырьков и кораллов.</p>
+        </div>
+
+        <div class="illustration">
+          <div class="icon-frame">
+            <img src="media/game-icon.webp" width="768" height="768" alt="Иконка Fish Sort Puzzle: золотая рыбка в аквариуме" fetchpriority="high">
+          </div>
+          <div class="fish-bubble fish-bubble--pink" aria-hidden="true"><img src="media/pink-fish.webp" alt=""></div>
+          <div class="fish-bubble fish-bubble--purple" aria-hidden="true"><img src="media/purple-fish.webp" alt=""></div>
+          <span class="bubble bubble--top" aria-hidden="true"></span>
+          <span class="bubble bubble--left" aria-hidden="true"></span>
+          <span class="bubble bubble--right" aria-hidden="true"></span>
+          <span class="bubble bubble--bottom" aria-hidden="true"></span>
+          <span class="sparkle sparkle--top" aria-hidden="true"></span>
+          <span class="sparkle sparkle--bottom" aria-hidden="true"></span>
+        </div>
+      </section>
+
+      <section id="play" class="platforms" aria-labelledby="platforms-title">
+        <h2 id="platforms-title">Где играть</h2>
+        <ul class="store-list">
+          <li>
+            <a class="store store--rustore" href="https://www.rustore.ru/catalog/app/com.funplay.fishsortpuzzle">
+              <img class="store-logo" src="media/rustore.svg" width="48" height="48" alt="">
+              <span><span class="store-action">Скачать в</span> <span class="store-name">RuStore</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="store store--huawei" href="https://appgallery.huawei.com/app/C120058469">
+              <img class="store-logo" src="media/appgallery.svg" width="48" height="48" alt="">
+              <span><span class="store-action">Скачать в</span> <span class="store-name">AppGallery</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="store store--vk" href="https://vk.ru/app54927728">
+              <img class="store-logo" src="media/vk.svg" width="48" height="48" alt="">
+              <span><span class="store-action">Играть в</span> <span class="store-name">ВК Игры</span></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer container">
+      <span>© Funplay</span>
+      <nav class="legal" aria-label="Правовая информация">
+        <a href="privacy-policy.html">Политика конфиденциальности</a>
+        <a href="data-subject-rights.html">Права на персональные данные</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>
